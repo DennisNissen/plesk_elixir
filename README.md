@@ -14,21 +14,24 @@ admin API.
 
 ## Requirements
 
-  * Elixir 1.19+
+  * Elixir 1.17+
   * Erlang/OTP 26+
 
-The library uses the built-in `JSON` module (Elixir 1.18+), so no `:jason`
-dependency is needed.
+CI exercises Elixir 1.17, 1.18, and 1.19.
 
 ## Installation
+
+This library is not published to Hex. Pull it from GitHub by tag:
 
 ```elixir
 def deps do
   [
-    {:plesk, "~> 0.1"}
+    {:plesk, git: "https://github.com/dennisnissen/plesk_elixir.git", tag: "v0.1.0"}
   ]
 end
 ```
+
+To track the default branch instead of a tag, replace `tag:` with `branch: "main"`.
 
 ## Configuration
 
@@ -80,7 +83,7 @@ To mint an API key the first time (from a basic-auth-authenticated client):
 })
 
 # Customers
-{:ok, _client} = Plesk.create_client(client, %{
+{:ok, _customer} = Plesk.create_customer(client, %{
   name: "Alice Doe", login: "alice", email: "alice@example.com",
   password: "s3cret"
 })
