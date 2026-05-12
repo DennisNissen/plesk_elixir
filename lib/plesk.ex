@@ -49,13 +49,16 @@ defmodule Plesk do
   defdelegate create_api_key(client, body \\ %{}), to: API.Auth, as: :create_key
   defdelegate delete_api_key(client, key), to: API.Auth, as: :delete_key
 
-  # ---------- Clients ----------
+  # ---------- Customers ----------
+  # The `Customer` struct is named to avoid clashing with `Plesk.Client`
+  # (the configuration struct). The Plesk REST API still calls them "clients"
+  # under the hood.
 
-  defdelegate list_clients(client, opts \\ []), to: API.Clients, as: :list
-  defdelegate get_client(client, id), to: API.Clients, as: :get
-  defdelegate create_client(client, attrs), to: API.Clients, as: :create
-  defdelegate update_client(client, id, attrs), to: API.Clients, as: :update
-  defdelegate delete_client(client, id), to: API.Clients, as: :delete
+  defdelegate list_customers(client, opts \\ []), to: API.Clients, as: :list
+  defdelegate get_customer(client, id), to: API.Clients, as: :get
+  defdelegate create_customer(client, attrs), to: API.Clients, as: :create
+  defdelegate update_customer(client, id, attrs), to: API.Clients, as: :update
+  defdelegate delete_customer(client, id), to: API.Clients, as: :delete
 
   # ---------- Domains ----------
 

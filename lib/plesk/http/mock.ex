@@ -43,19 +43,43 @@ defmodule Plesk.HTTP.Mock do
 
   @doc """
   Start the agent that holds expectations. Safe to call multiple times.
+
+  Uses an unlinked `Agent.start/2` so the singleton survives across the
+  individual test processes that call it from `setup`. The agent lives for
+  the lifetime of the test VM.
   """
   @spec start_link() :: {:ok, pid()} | {:error, term()}
   def start_link do
-    case Agent.start_link(fn -> %{} end, name: __MODULE__) do
+    case Agent.start(fn -> %{} end, name: __MODULE__) do
       {:ok, pid} -> {:ok, pid}
       {:error, {:already_started, pid}} -> {:ok, pid}
       other -> other
     end
   end
 
-  @doc "Clear all registered expectations."
+  @doc """
+  Clear expectations registered by the current process.
+
+  Use `reset_all/0` to wipe expectations across every pid (e.g. between
+  unrelated suites). The per-pid default makes `reset/0` safe to call in
+  `setup` blocks even when tests run concurrently.
+  """
   @spec reset() :: :ok
   def reset do
+    ensure_started()
+    pid = self()
+
+    Agent.update(__MODULE__, fn state ->
+      for {{owner, _, _} = key, value} <- state,
+          owner != pid,
+          into: %{},
+          do: {key, value}
+    end)
+  end
+
+  @doc "Clear ALL registered expectations across every pid."
+  @spec reset_all() :: :ok
+  def reset_all do
     ensure_started()
     Agent.update(__MODULE__, fn _ -> %{} end)
   end
@@ -96,10 +120,11 @@ defmodule Plesk.HTTP.Mock do
   end
 
   # Walk the caller chain so tests can spawn helper tasks that still see the
-  # expectations registered by the test process.
+  # expectations registered by the test process. Skip dead pids to avoid an
+  # Agent.get for cleaned-up tests.
   defp caller_pid do
     [self() | Process.get(:"$callers", [])]
-    |> Enum.find(&match?(true, has_expectations?(&1)))
+    |> Enum.find(&(Process.alive?(&1) and has_expectations?(&1)))
     |> case do
       nil -> self()
       pid -> pid
@@ -156,13 +181,11 @@ defmodule Plesk.HTTP.Mock do
   end
 
   defp normalize(method) when is_atom(method), do: method
+
   defp normalize(method) when is_binary(method),
     do: method |> String.downcase() |> String.to_existing_atom()
 
-  defp ensure_started do
-    case Process.whereis(__MODULE__) do
-      nil -> start_link()
-      _ -> :ok
-    end
-  end
+  # start_link/0 already handles `{:already_started, _}`, so calling it
+  # unconditionally is race-free.
+  defp ensure_started, do: start_link()
 end

@@ -6,14 +6,19 @@ defmodule Plesk.API.Mail do
   mail in Plesk Obsidian is currently limited.
   """
 
-  alias Plesk.{API.CLI, CLIResult, Client, Error}
+  alias Plesk.{API.CLI, Client, CLIResult, Error}
 
   @doc "Create a mailbox."
   @spec create_mailbox(Client.t(), String.t(), String.t(), keyword()) ::
           {:ok, CLIResult.t()} | {:error, Error.t()}
   def create_mailbox(%Client{} = client, address, password, opts \\ []) do
     extra = Keyword.get(opts, :extra, [])
-    CLI.call(client, "mail", ["--create", address, "-passwd", password, "-mailbox", "true"] ++ extra)
+
+    CLI.call(
+      client,
+      "mail",
+      ["--create", address, "-passwd", password, "-mailbox", "true"] ++ extra
+    )
   end
 
   @doc "Delete a mailbox."

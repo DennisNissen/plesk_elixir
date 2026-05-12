@@ -6,13 +6,10 @@ defmodule Plesk.API.DBUsers do
   @doc "List database users; pass `:database_id` to scope to one DB."
   @spec list(Client.t(), keyword()) :: {:ok, [DBUser.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
-    query =
-      case Keyword.fetch(opts, :database_id) do
-        {:ok, id} -> [{"database_id", id}]
-        :error -> nil
-      end
-
-    with {:ok, payload} <- Request.rest(client, :get, "/dbusers", query: query) do
+    with {:ok, payload} <-
+           Request.rest(client, :get, "/dbusers",
+             query: Request.single_filter(opts, :database_id)
+           ) do
       {:ok, Decoder.cast_list(payload, DBUser)}
     end
   end
@@ -44,9 +41,6 @@ defmodule Plesk.API.DBUsers do
   @doc "Delete a DB user."
   @spec delete(Client.t(), non_neg_integer()) :: :ok | {:error, Error.t()}
   def delete(%Client{} = client, id) when is_integer(id) do
-    case Request.rest(client, :delete, "/dbusers/#{id}") do
-      {:ok, _} -> :ok
-      {:error, _} = e -> e
-    end
+    Request.delete_ok(client, "/dbusers/#{id}")
   end
 end

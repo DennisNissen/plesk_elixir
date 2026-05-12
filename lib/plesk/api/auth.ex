@@ -23,9 +23,6 @@ defmodule Plesk.API.Auth do
   @doc "Revoke an API key."
   @spec delete_key(Client.t(), String.t()) :: :ok | {:error, Error.t()}
   def delete_key(%Client{} = client, key) when is_binary(key) do
-    case Request.rest(client, :delete, "/auth/keys/" <> key) do
-      {:ok, _} -> :ok
-      {:error, _} = e -> e
-    end
+    Request.delete_ok(client, "/auth/keys/" <> key)
   end
 end
