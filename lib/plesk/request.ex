@@ -72,7 +72,7 @@ defmodule Plesk.Request do
     if has_header?(headers, "content-type") do
       {body, []}
     else
-      {JSON.encode_to_iodata!(body), [{"content-type", "application/json"}]}
+      {Jason.encode_to_iodata!(body), [{"content-type", "application/json"}]}
     end
   end
 
