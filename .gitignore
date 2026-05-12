@@ -1,0 +1,16 @@
+# Build artifacts
+_build/
+cover/
+deps/
+doc/
+.fetch
+erl_crash.dump
+*.ez
+*.beam
+plesk-*.tar
+.elixir_ls/
+.lexical/
+
+# Editor
+.idea/
+.vscode/
