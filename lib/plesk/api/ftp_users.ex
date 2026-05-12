@@ -6,13 +6,8 @@ defmodule Plesk.API.FTPUsers do
   @doc "List FTP users."
   @spec list(Client.t(), keyword()) :: {:ok, [FTPUser.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
-    query =
-      case Keyword.fetch(opts, :domain) do
-        {:ok, d} -> [{"domain", d}]
-        :error -> nil
-      end
-
-    with {:ok, payload} <- Request.rest(client, :get, "/ftpusers", query: query) do
+    with {:ok, payload} <-
+           Request.rest(client, :get, "/ftpusers", query: Request.single_filter(opts, :domain)) do
       {:ok, Decoder.cast_list(payload, FTPUser)}
     end
   end
@@ -44,9 +39,6 @@ defmodule Plesk.API.FTPUsers do
   @doc "Delete an FTP user."
   @spec delete(Client.t(), String.t()) :: :ok | {:error, Error.t()}
   def delete(%Client{} = client, name) when is_binary(name) do
-    case Request.rest(client, :delete, "/ftpusers/" <> name) do
-      {:ok, _} -> :ok
-      {:error, _} = e -> e
-    end
+    Request.delete_ok(client, "/ftpusers/" <> name)
   end
 end

@@ -12,7 +12,8 @@ defmodule Plesk.API.Domains do
   """
   @spec list(Client.t(), keyword()) :: {:ok, [Domain.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
-    with {:ok, payload} <- Request.rest(client, :get, "/domains", query: build_query(opts)) do
+    with {:ok, payload} <-
+           Request.rest(client, :get, "/domains", query: Request.build_list_query(opts)) do
       {:ok, Decoder.cast_list(payload, Domain)}
     end
   end
@@ -56,33 +57,12 @@ defmodule Plesk.API.Domains do
   @doc "Delete a domain."
   @spec delete(Client.t(), non_neg_integer()) :: :ok | {:error, Error.t()}
   def delete(%Client{} = client, id) when is_integer(id) do
-    case Request.rest(client, :delete, "/domains/#{id}") do
-      {:ok, _} -> :ok
-      {:error, _} = e -> e
-    end
+    Request.delete_ok(client, "/domains/#{id}")
   end
 
   @doc "Return the server status of a domain (started, stopped, suspended)."
   @spec status(Client.t(), non_neg_integer()) :: {:ok, map()} | {:error, Error.t()}
   def status(%Client{} = client, id) when is_integer(id) do
     Request.rest(client, :get, "/domains/#{id}/status")
-  end
-
-  defp build_query(opts) do
-    query =
-      opts
-      |> Keyword.get(:filter, [])
-      |> Enum.map(fn {k, v} -> {"filter[#{k}]", v} end)
-
-    query
-    |> maybe_put_query(:limit, opts)
-    |> maybe_put_query(:offset, opts)
-  end
-
-  defp maybe_put_query(query, key, opts) do
-    case Keyword.fetch(opts, key) do
-      {:ok, value} -> query ++ [{Atom.to_string(key), value}]
-      :error -> query
-    end
   end
 end

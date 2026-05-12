@@ -63,23 +63,22 @@ defmodule Plesk.XML do
 
   defp element_to_map({:xmlElement, _, _, _, _, _, _, _, children, _, _, _}) do
     children
-    |> Enum.reduce(%{}, fn child, acc ->
-      case child do
-        {:xmlElement, name, _, _, _, _, _, _, _, _, _, _} = el ->
-          key = to_string(name)
-          value = element_to_map(el)
-          Map.update(acc, key, value, &merge_value(&1, value))
-
-        {:xmlText, _, _, _, value, _} ->
-          text = value |> to_string() |> String.trim()
-          if text == "", do: acc, else: Map.update(acc, "#text", text, &(&1 <> text))
-
-        _ ->
-          acc
-      end
-    end)
+    |> Enum.reduce(%{}, &accumulate_child/2)
     |> simplify()
   end
+
+  defp accumulate_child({:xmlElement, name, _, _, _, _, _, _, _, _, _, _} = el, acc) do
+    key = to_string(name)
+    value = element_to_map(el)
+    Map.update(acc, key, value, &merge_value(&1, value))
+  end
+
+  defp accumulate_child({:xmlText, _, _, _, value, _}, acc) do
+    text = value |> to_string() |> String.trim()
+    if text == "", do: acc, else: Map.update(acc, "#text", text, &(&1 <> text))
+  end
+
+  defp accumulate_child(_other, acc), do: acc
 
   # If the element has no children, drop the empty map for a tidier shape.
   defp simplify(map) when map_size(map) == 0, do: nil

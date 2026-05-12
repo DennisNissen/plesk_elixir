@@ -12,7 +12,8 @@ defmodule Plesk.API.Clients do
   """
   @spec list(Client.t(), keyword()) :: {:ok, [Customer.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
-    with {:ok, payload} <- Request.rest(client, :get, "/clients", query: build_query(opts)) do
+    with {:ok, payload} <-
+           Request.rest(client, :get, "/clients", query: Request.build_list_query(opts)) do
       {:ok, Decoder.cast_list(payload, Customer)}
     end
   end
@@ -44,27 +45,6 @@ defmodule Plesk.API.Clients do
   @doc "Delete a customer."
   @spec delete(Client.t(), non_neg_integer()) :: :ok | {:error, Error.t()}
   def delete(%Client{} = client, id) when is_integer(id) do
-    case Request.rest(client, :delete, "/clients/#{id}") do
-      {:ok, _} -> :ok
-      {:error, _} = e -> e
-    end
-  end
-
-  defp build_query(opts) do
-    query =
-      opts
-      |> Keyword.get(:filter, [])
-      |> Enum.map(fn {k, v} -> {"filter[#{k}]", v} end)
-
-    query
-    |> maybe_put_query(:limit, opts)
-    |> maybe_put_query(:offset, opts)
-  end
-
-  defp maybe_put_query(query, key, opts) do
-    case Keyword.fetch(opts, key) do
-      {:ok, value} -> query ++ [{Atom.to_string(key), value}]
-      :error -> query
-    end
+    Request.delete_ok(client, "/clients/#{id}")
   end
 end

@@ -57,6 +57,55 @@ defmodule Plesk.Request do
     end
   end
 
+  @doc """
+  Build a query for endpoints that accept `:filter`, `:limit`, and `:offset`.
+
+  `filter` is a keyword serialized as `filter[key]=value`; `:limit`/`:offset`
+  pass through as themselves.
+  """
+  @spec build_list_query(keyword()) :: [{String.t(), term()}]
+  def build_list_query(opts) when is_list(opts) do
+    filters =
+      opts
+      |> Keyword.get(:filter, [])
+      |> Enum.map(fn {k, v} -> {"filter[#{k}]", v} end)
+
+    filters
+    |> maybe_append(opts, :limit)
+    |> maybe_append(opts, :offset)
+  end
+
+  @doc """
+  Build a single-key query: `[{"key", value}]` if `key` is present in `opts`,
+  otherwise `nil`. Used by list endpoints that take exactly one filter param.
+  """
+  @spec single_filter(keyword(), atom()) :: [{String.t(), term()}] | nil
+  def single_filter(opts, key) when is_list(opts) and is_atom(key) do
+    case Keyword.fetch(opts, key) do
+      {:ok, value} -> [{Atom.to_string(key), value}]
+      :error -> nil
+    end
+  end
+
+  @doc """
+  Run a DELETE and collapse a 2xx response to `:ok`. Used by every resource's
+  `delete/2`.
+  """
+  @spec delete_ok(Client.t(), String.t()) :: :ok | {:error, Error.t()}
+  def delete_ok(%Client{} = client, path) do
+    case rest(client, :delete, path) do
+      {:ok, _} -> :ok
+      {:error, _} = err -> err
+    end
+  end
+
+  defp maybe_append(query, opts, key) do
+    case Keyword.fetch(opts, key) do
+      {:ok, value} -> query ++ [{Atom.to_string(key), value}]
+      :error -> query
+    end
+  end
+
   defp ensure_leading_slash("/" <> _ = p), do: p
   defp ensure_leading_slash(p), do: "/" <> p
 
@@ -66,9 +115,13 @@ defmodule Plesk.Request do
   defp normalize_query(q) when is_list(q), do: q
 
   defp encode_body(nil, _headers), do: {nil, []}
-  defp encode_body({:raw, iodata, content_type}, _h), do: {iodata, [{"content-type", content_type}]}
+
+  defp encode_body({:raw, iodata, content_type}, _h),
+    do: {iodata, [{"content-type", content_type}]}
 
   defp encode_body(body, headers) when is_map(body) or is_list(body) do
+    # If the caller has set their own content-type, assume they've also
+    # encoded the body and pass it through unchanged.
     if has_header?(headers, "content-type") do
       {body, []}
     else

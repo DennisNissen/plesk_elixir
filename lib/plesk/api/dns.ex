@@ -7,9 +7,7 @@ defmodule Plesk.API.DNS do
   @spec list(Client.t(), non_neg_integer()) :: {:ok, [DNSRecord.t()]} | {:error, Error.t()}
   def list(%Client{} = client, domain_id) when is_integer(domain_id) do
     with {:ok, payload} <-
-           Request.rest(client, :get, "/dns/records",
-             query: [{"domain_id", domain_id}]
-           ) do
+           Request.rest(client, :get, "/dns/records", query: [{"domain_id", domain_id}]) do
       {:ok, Decoder.cast_list(payload, DNSRecord)}
     end
   end
@@ -25,9 +23,6 @@ defmodule Plesk.API.DNS do
   @doc "Delete a DNS record by id."
   @spec delete(Client.t(), non_neg_integer()) :: :ok | {:error, Error.t()}
   def delete(%Client{} = client, id) when is_integer(id) do
-    case Request.rest(client, :delete, "/dns/records/#{id}") do
-      {:ok, _} -> :ok
-      {:error, _} = e -> e
-    end
+    Request.delete_ok(client, "/dns/records/#{id}")
   end
 end

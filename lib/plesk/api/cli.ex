@@ -13,9 +13,10 @@ defmodule Plesk.API.CLI do
       {:ok, %Plesk.CLIResult{code: 0, stdout: "Basic\\nPro", stderr: nil}}
   """
 
-  alias Plesk.{CLIResult, Client, Decoder, Error, Request}
+  alias Plesk.{Client, CLIResult, Decoder, Error, Request}
 
-  @type param :: String.t() | {:env, String.t(), String.t()}
+  @typedoc "A single CLI token. Plesk expects each argument as a separate string."
+  @type param :: String.t()
 
   @doc """
   Run `<utility> <params...>`. `params` is a flat list of CLI tokens.
@@ -24,7 +25,8 @@ defmodule Plesk.API.CLI do
                                             "-owner", "customer"])
   """
   @spec call(Client.t(), String.t(), [param()]) :: {:ok, CLIResult.t()} | {:error, Error.t()}
-  def call(%Client{} = client, utility, params \\ []) when is_binary(utility) and is_list(params) do
+  def call(%Client{} = client, utility, params \\ [])
+      when is_binary(utility) and is_list(params) do
     body = %{params: params}
 
     with {:ok, payload} <- Request.rest(client, :post, "/cli/#{utility}/call", body: body) do

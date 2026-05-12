@@ -6,6 +6,7 @@ defmodule Plesk.API.AuthTest do
   test "create_key/2 posts to /auth/keys and decodes the response", %{client: client} do
     Plesk.HTTP.Mock.expect(:post, "/api/v2/auth/keys", fn req ->
       assert IO.iodata_to_binary(req.body) =~ ~s("description":"test")
+
       {201,
        %{
          "key" => "k-1",

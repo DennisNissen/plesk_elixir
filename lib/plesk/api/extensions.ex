@@ -3,7 +3,7 @@ defmodule Plesk.API.Extensions do
   Plesk extension management (CLI-backed: `extension` utility).
   """
 
-  alias Plesk.{API.CLI, CLIResult, Client, Error}
+  alias Plesk.{API.CLI, Client, CLIResult, Error}
 
   @doc "List installed extensions."
   @spec list(Client.t()) :: {:ok, CLIResult.t()} | {:error, Error.t()}

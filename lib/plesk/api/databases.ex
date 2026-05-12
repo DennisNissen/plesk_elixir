@@ -11,13 +11,10 @@ defmodule Plesk.API.Databases do
   """
   @spec list(Client.t(), keyword()) :: {:ok, [Database.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
-    query =
-      case Keyword.fetch(opts, :domain_id) do
-        {:ok, id} -> [{"domain_id", id}]
-        :error -> nil
-      end
-
-    with {:ok, payload} <- Request.rest(client, :get, "/databases", query: query) do
+    with {:ok, payload} <-
+           Request.rest(client, :get, "/databases",
+             query: Request.single_filter(opts, :domain_id)
+           ) do
       {:ok, Decoder.cast_list(payload, Database)}
     end
   end
@@ -41,9 +38,6 @@ defmodule Plesk.API.Databases do
   @doc "Delete a database."
   @spec delete(Client.t(), non_neg_integer()) :: :ok | {:error, Error.t()}
   def delete(%Client{} = client, id) when is_integer(id) do
-    case Request.rest(client, :delete, "/databases/#{id}") do
-      {:ok, _} -> :ok
-      {:error, _} = e -> e
-    end
+    Request.delete_ok(client, "/databases/#{id}")
   end
 end
