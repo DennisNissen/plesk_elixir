@@ -13,8 +13,6 @@ defmodule Plesk.MockCase do
   using do
     quote do
       alias Plesk.HTTP.Mock
-
-      import Plesk.MockCase
     end
   end
 
@@ -23,15 +21,5 @@ defmodule Plesk.MockCase do
     Plesk.HTTP.Mock.reset()
     client = Plesk.Test.MockServer.client()
     {:ok, client: client}
-  end
-
-  @doc "Shorthand: expect/3 forwarding to the mock."
-  defmacro expect(method, path, do: body) do
-    quote do
-      Plesk.HTTP.Mock.expect(unquote(method), unquote(path), fn var!(req) ->
-        _ = var!(req)
-        unquote(body)
-      end)
-    end
   end
 end

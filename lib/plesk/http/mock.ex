@@ -156,7 +156,8 @@ defmodule Plesk.HTTP.Mock do
   end
 
   defp normalize(method) when is_atom(method), do: method
-  defp normalize(method) when is_binary(method), do: method |> String.downcase() |> String.to_atom()
+  defp normalize(method) when is_binary(method),
+    do: method |> String.downcase() |> String.to_existing_atom()
 
   defp ensure_started do
     case Process.whereis(__MODULE__) do

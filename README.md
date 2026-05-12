@@ -12,6 +12,14 @@ admin API.
   * Pluggable HTTP layer (the default is [`Req`](https://hex.pm/packages/req))
     via the `Plesk.HTTP` behaviour.
 
+## Requirements
+
+  * Elixir 1.19+
+  * Erlang/OTP 26+
+
+The library uses the built-in `JSON` module (Elixir 1.18+), so no `:jason`
+dependency is needed.
+
 ## Installation
 
 ```elixir
