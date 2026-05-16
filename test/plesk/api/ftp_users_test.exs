@@ -20,6 +20,16 @@ defmodule Plesk.API.FTPUsersTest do
     assert {:ok, []} = API.FTPUsers.list(client, domain: "example.com")
   end
 
+  test "list/2 with name + domain filter", %{client: client} do
+    Plesk.HTTP.Mock.expect(:get, "/api/v2/ftpusers", fn req ->
+      assert {"name", "alice"} in req.query
+      assert {"domain", "example.com"} in req.query
+      {200, []}
+    end)
+
+    assert {:ok, []} = API.FTPUsers.list(client, name: "alice", domain: "example.com")
+  end
+
   test "get / update / delete", %{client: client} do
     Plesk.HTTP.Mock.expect(:get, "/api/v2/ftpusers/alice", fn _ ->
       {200, %{"name" => "alice", "home" => "/var/www/vhosts/alice"}}

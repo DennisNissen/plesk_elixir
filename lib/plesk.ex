@@ -54,7 +54,7 @@ defmodule Plesk do
   # (the configuration struct). The Plesk REST API still calls them "clients"
   # under the hood.
 
-  defdelegate list_customers(client, opts \\ []), to: API.Clients, as: :list
+  defdelegate list_customers(client), to: API.Clients, as: :list
   defdelegate get_customer(client, id), to: API.Clients, as: :get
   defdelegate create_customer(client, attrs), to: API.Clients, as: :create
   defdelegate update_customer(client, id, attrs), to: API.Clients, as: :update
@@ -70,7 +70,7 @@ defmodule Plesk do
 
   # ---------- DNS ----------
 
-  defdelegate list_dns_records(client, domain_id), to: API.DNS, as: :list
+  defdelegate list_dns_records(client, domain), to: API.DNS, as: :list
   defdelegate create_dns_record(client, attrs), to: API.DNS, as: :create
   defdelegate delete_dns_record(client, id), to: API.DNS, as: :delete
 

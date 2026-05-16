@@ -7,14 +7,12 @@ defmodule Plesk.API.Databases do
   List databases.
 
   ## Options
-    * `:domain_id` — filter to a single subscription/domain.
+    * `:domain` — filter by domain name (e.g. `"example.com"`).
   """
   @spec list(Client.t(), keyword()) :: {:ok, [Database.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
     with {:ok, payload} <-
-           Request.rest(client, :get, "/databases",
-             query: Request.single_filter(opts, :domain_id)
-           ) do
+           Request.rest(client, :get, "/databases", query: Request.single_filter(opts, :domain)) do
       {:ok, Decoder.cast_list(payload, Database)}
     end
   end

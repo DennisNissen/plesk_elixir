@@ -3,14 +3,23 @@ defmodule Plesk.API.DatabasesTest do
 
   alias Plesk.{API, Database}
 
-  test "list/2 with domain_id filter", %{client: client} do
+  test "list/2 with domain filter (by name, per /api/v2/databases spec)", %{client: client} do
     Plesk.HTTP.Mock.expect(:get, "/api/v2/databases", fn req ->
-      assert {"domain_id", 5} in req.query
+      assert {"domain", "example.com"} in req.query
       {200, [%{"id" => 1, "name" => "blog", "type" => "mysql"}]}
     end)
 
     assert {:ok, [%Database{name: "blog", type: "mysql"}]} =
-             API.Databases.list(client, domain_id: 5)
+             API.Databases.list(client, domain: "example.com")
+  end
+
+  test "list/2 without filter sends no query", %{client: client} do
+    Plesk.HTTP.Mock.expect(:get, "/api/v2/databases", fn req ->
+      assert req.query in [nil, []]
+      {200, []}
+    end)
+
+    assert {:ok, []} = API.Databases.list(client)
   end
 
   test "get/2", %{client: client} do

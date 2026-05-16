@@ -3,11 +3,16 @@ defmodule Plesk.API.DNS do
 
   alias Plesk.{Client, Decoder, DNSRecord, Error, Request}
 
-  @doc "List DNS records for the given domain."
-  @spec list(Client.t(), non_neg_integer()) :: {:ok, [DNSRecord.t()]} | {:error, Error.t()}
-  def list(%Client{} = client, domain_id) when is_integer(domain_id) do
+  @doc """
+  List DNS records for the given domain.
+
+  `domain` is the domain name (e.g. `"example.com"`), matching the required
+  `?domain=` query parameter of `/api/v2/dns/records`.
+  """
+  @spec list(Client.t(), String.t()) :: {:ok, [DNSRecord.t()]} | {:error, Error.t()}
+  def list(%Client{} = client, domain) when is_binary(domain) do
     with {:ok, payload} <-
-           Request.rest(client, :get, "/dns/records", query: [{"domain_id", domain_id}]) do
+           Request.rest(client, :get, "/dns/records", query: [{"domain", domain}]) do
       {:ok, Decoder.cast_list(payload, DNSRecord)}
     end
   end

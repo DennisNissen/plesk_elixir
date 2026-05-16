@@ -3,14 +3,14 @@ defmodule Plesk.API.DNSTest do
 
   alias Plesk.{API, DNSRecord}
 
-  test "list/2 filters by domain_id", %{client: client} do
+  test "list/2 filters by domain name", %{client: client} do
     Plesk.HTTP.Mock.expect(:get, "/api/v2/dns/records", fn req ->
-      assert {"domain_id", 5} in req.query
+      assert {"domain", "example.com"} in req.query
       {200, [%{"id" => 1, "domain_id" => 5, "type" => "A", "host" => "@", "value" => "1.2.3.4"}]}
     end)
 
     assert {:ok, [%DNSRecord{type: "A", host: "@", value: "1.2.3.4"}]} =
-             API.DNS.list(client, 5)
+             API.DNS.list(client, "example.com")
   end
 
   test "create/2 posts record attrs", %{client: client} do

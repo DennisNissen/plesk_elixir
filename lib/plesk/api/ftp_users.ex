@@ -3,12 +3,33 @@ defmodule Plesk.API.FTPUsers do
 
   alias Plesk.{Client, Decoder, Error, FTPUser, Request}
 
-  @doc "List FTP users."
+  @doc """
+  List FTP users.
+
+  ## Options
+    * `:domain` — filter by domain name.
+    * `:name`   — filter by FTP user name.
+  """
   @spec list(Client.t(), keyword()) :: {:ok, [FTPUser.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
-    with {:ok, payload} <-
-           Request.rest(client, :get, "/ftpusers", query: Request.single_filter(opts, :domain)) do
+    query =
+      []
+      |> append_if(opts, :name)
+      |> append_if(opts, :domain)
+      |> case do
+        [] -> nil
+        list -> list
+      end
+
+    with {:ok, payload} <- Request.rest(client, :get, "/ftpusers", query: query) do
       {:ok, Decoder.cast_list(payload, FTPUser)}
+    end
+  end
+
+  defp append_if(query, opts, key) do
+    case Keyword.fetch(opts, key) do
+      {:ok, value} -> query ++ [{Atom.to_string(key), value}]
+      :error -> query
     end
   end
 

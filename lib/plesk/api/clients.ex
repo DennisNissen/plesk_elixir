@@ -4,16 +4,14 @@ defmodule Plesk.API.Clients do
   alias Plesk.{Client, Customer, Decoder, Error, Request}
 
   @doc """
-  List customers, optionally filtered.
+  List customers.
 
-  ## Options
-    * `:filter` — keyword passed as `filter[name]=...` etc.
-    * `:limit`, `:offset` — pagination.
+  The `/api/v2/clients` endpoint accepts no query parameters; pagination and
+  filtering must be done client-side on the returned list.
   """
-  @spec list(Client.t(), keyword()) :: {:ok, [Customer.t()]} | {:error, Error.t()}
-  def list(%Client{} = client, opts \\ []) do
-    with {:ok, payload} <-
-           Request.rest(client, :get, "/clients", query: Request.build_list_query(opts)) do
+  @spec list(Client.t()) :: {:ok, [Customer.t()]} | {:error, Error.t()}
+  def list(%Client{} = client) do
+    with {:ok, payload} <- Request.rest(client, :get, "/clients") do
       {:ok, Decoder.cast_list(payload, Customer)}
     end
   end

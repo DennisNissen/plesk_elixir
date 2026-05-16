@@ -26,7 +26,7 @@ This library is not published to Hex. Pull it from GitHub by tag:
 ```elixir
 def deps do
   [
-    {:plesk, git: "https://github.com/dennisnissen/plesk_elixir.git", tag: "v0.1.0"}
+    {:plesk, git: "https://github.com/dennisnissen/plesk_elixir.git", tag: "v0.2.0"}
   ]
 end
 ```
@@ -63,8 +63,8 @@ To mint an API key the first time (from a basic-auth-authenticated client):
 # Server info
 {:ok, %Plesk.ServerInfo{hostname: host}} = Plesk.server_info(client)
 
-# List domains, with filter + pagination
-{:ok, domains} = Plesk.list_domains(client, filter: [name: "example.com"], limit: 50)
+# List domains, optionally filtered by name
+{:ok, domains} = Plesk.list_domains(client, name: "example.com")
 
 # Create a domain (webspace)
 {:ok, %Plesk.Domain{id: id}} =
@@ -76,8 +76,8 @@ To mint an API key the first time (from a basic-auth-authenticated client):
     plan_name: "Basic"
   })
 
-# Manage DNS
-{:ok, _records} = Plesk.list_dns_records(client, id)
+# Manage DNS (filter is the domain name, matching the REST API spec)
+{:ok, _records} = Plesk.list_dns_records(client, "new.example.com")
 {:ok, _record}  = Plesk.create_dns_record(client, %{
   domain_id: id, type: "A", host: "@", value: "203.0.113.10"
 })
@@ -88,8 +88,8 @@ To mint an API key the first time (from a basic-auth-authenticated client):
   password: "s3cret"
 })
 
-# Databases and DB users
-{:ok, _databases} = Plesk.list_databases(client, domain_id: id)
+# Databases (filter by domain name)
+{:ok, _databases} = Plesk.list_databases(client, domain: "new.example.com")
 
 # CLI escape hatch for utilities not covered by REST
 {:ok, %Plesk.CLIResult{stdout: out}} =

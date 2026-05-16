@@ -58,24 +58,6 @@ defmodule Plesk.Request do
   end
 
   @doc """
-  Build a query for endpoints that accept `:filter`, `:limit`, and `:offset`.
-
-  `filter` is a keyword serialized as `filter[key]=value`; `:limit`/`:offset`
-  pass through as themselves.
-  """
-  @spec build_list_query(keyword()) :: [{String.t(), term()}]
-  def build_list_query(opts) when is_list(opts) do
-    filters =
-      opts
-      |> Keyword.get(:filter, [])
-      |> Enum.map(fn {k, v} -> {"filter[#{k}]", v} end)
-
-    filters
-    |> maybe_append(opts, :limit)
-    |> maybe_append(opts, :offset)
-  end
-
-  @doc """
   Build a single-key query: `[{"key", value}]` if `key` is present in `opts`,
   otherwise `nil`. Used by list endpoints that take exactly one filter param.
   """
@@ -96,13 +78,6 @@ defmodule Plesk.Request do
     case rest(client, :delete, path) do
       {:ok, _} -> :ok
       {:error, _} = err -> err
-    end
-  end
-
-  defp maybe_append(query, opts, key) do
-    case Keyword.fetch(opts, key) do
-      {:ok, value} -> query ++ [{Atom.to_string(key), value}]
-      :error -> query
     end
   end
 
