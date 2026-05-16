@@ -194,6 +194,13 @@ end
 Plesk.Client.new(base_url: "...", api_key: "...", adapter: MyAdapter)
 ```
 
+## Disclaimer
+
+This library was created with the help of AI and is provided **as is**, without
+warranty of any kind. It has not been battle-tested in production environments.
+Review the code, run your own tests against your Plesk installation, and
+validate behaviour for your use case before relying on it in production.
+
 ## License
 
 MIT — see `LICENSE`.
