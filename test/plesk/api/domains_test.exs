@@ -4,7 +4,9 @@ defmodule Plesk.API.DomainsTest do
   alias Plesk.{API, Domain}
 
   test "list/2 decodes a list of domains", %{client: client} do
-    Plesk.HTTP.Mock.expect(:get, "/api/v2/domains", fn _ ->
+    Plesk.HTTP.Mock.expect(:get, "/api/v2/domains", fn req ->
+      assert req.query in [nil, []]
+
       {200,
        [
          %{"id" => 1, "name" => "example.com", "hosting_type" => "virtual"},
@@ -14,6 +16,16 @@ defmodule Plesk.API.DomainsTest do
 
     assert {:ok, [%Domain{name: "example.com"}, %Domain{name: "another.test"}]} =
              API.Domains.list(client)
+  end
+
+  test "list/2 forwards ?name= filter (per /api/v2/domains spec)", %{client: client} do
+    Plesk.HTTP.Mock.expect(:get, "/api/v2/domains", fn req ->
+      assert {"name", "example.com"} in req.query
+      {200, [%{"id" => 1, "name" => "example.com"}]}
+    end)
+
+    assert {:ok, [%Domain{name: "example.com"}]} =
+             API.Domains.list(client, name: "example.com")
   end
 
   test "get/2", %{client: client} do

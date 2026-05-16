@@ -7,13 +7,12 @@ defmodule Plesk.API.Domains do
   List domains.
 
   ## Options
-    * `:filter` — keyword passed as `filter[name]=...` etc.
-    * `:limit`, `:offset` — pagination.
+    * `:name` — filter by domain or alias name (e.g. `"example.com"`).
   """
   @spec list(Client.t(), keyword()) :: {:ok, [Domain.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
     with {:ok, payload} <-
-           Request.rest(client, :get, "/domains", query: Request.build_list_query(opts)) do
+           Request.rest(client, :get, "/domains", query: Request.single_filter(opts, :name)) do
       {:ok, Decoder.cast_list(payload, Domain)}
     end
   end

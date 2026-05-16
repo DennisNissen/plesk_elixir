@@ -6,10 +6,13 @@ defmodule Plesk.API.DBUsers do
   @doc "List database users; pass `:database_id` to scope to one DB."
   @spec list(Client.t(), keyword()) :: {:ok, [DBUser.t()]} | {:error, Error.t()}
   def list(%Client{} = client, opts \\ []) do
-    with {:ok, payload} <-
-           Request.rest(client, :get, "/dbusers",
-             query: Request.single_filter(opts, :database_id)
-           ) do
+    query =
+      case Keyword.fetch(opts, :database_id) do
+        {:ok, id} -> [{"dbId", id}]
+        :error -> nil
+      end
+
+    with {:ok, payload} <- Request.rest(client, :get, "/dbusers", query: query) do
       {:ok, Decoder.cast_list(payload, DBUser)}
     end
   end

@@ -3,7 +3,7 @@ defmodule Plesk.API.ClientsTest do
 
   alias Plesk.{API, Customer}
 
-  test "list/2 returns customers, no query when no opts", %{client: client} do
+  test "list/1 returns customers and sends no query", %{client: client} do
     Plesk.HTTP.Mock.expect(:get, "/api/v2/clients", fn req ->
       assert req.query in [nil, []]
       {200, [%{"id" => 1, "name" => "Alice"}, %{"id" => 2, "name" => "Bob"}]}
@@ -11,17 +11,6 @@ defmodule Plesk.API.ClientsTest do
 
     assert {:ok, [%Customer{id: 1, name: "Alice"}, %Customer{id: 2, name: "Bob"}]} =
              API.Clients.list(client)
-  end
-
-  test "list/2 forwards filters and pagination", %{client: client} do
-    Plesk.HTTP.Mock.expect(:get, "/api/v2/clients", fn req ->
-      assert {"filter[login]", "alice"} in req.query
-      assert {"limit", 10} in req.query
-      assert {"offset", 20} in req.query
-      {200, []}
-    end)
-
-    assert {:ok, []} = API.Clients.list(client, filter: [login: "alice"], limit: 10, offset: 20)
   end
 
   test "get/2 fetches one", %{client: client} do

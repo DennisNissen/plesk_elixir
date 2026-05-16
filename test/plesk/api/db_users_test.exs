@@ -3,9 +3,9 @@ defmodule Plesk.API.DBUsersTest do
 
   alias Plesk.{API, DBUser}
 
-  test "list/2", %{client: client} do
+  test "list/2 maps :database_id to the ?dbId= query (per spec)", %{client: client} do
     Plesk.HTTP.Mock.expect(:get, "/api/v2/dbusers", fn req ->
-      assert {"database_id", 7} in req.query
+      assert {"dbId", 7} in req.query
       {200, [%{"id" => 1, "login" => "u1", "database_id" => 7}]}
     end)
 
