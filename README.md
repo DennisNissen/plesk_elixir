@@ -1,21 +1,21 @@
-# Plesk
+# Elixir Plesk API Client
 
 Elixir client for the [Plesk Obsidian](https://docs.plesk.com/en-US/obsidian/)
 admin API.
 
-  * Covers the JSON **REST API v2** (`/api/v2`) and the legacy **XML-API**
-    (`/enterprise/control/agent.php`).
-  * Returns plain structs, not anonymous maps — every resource has a typed
-    representation under the `Plesk.*` namespace.
-  * Ships a built-in mock adapter (`Plesk.HTTP.Mock`) and a convenience
-    helper (`Plesk.Test.MockServer`) for downstream tests.
-  * Pluggable HTTP layer (the default is [`Req`](https://hex.pm/packages/req))
-    via the `Plesk.HTTP` behaviour.
+- Covers the JSON **REST API v2** (`/api/v2`) and the legacy **XML-API**
+  (`/enterprise/control/agent.php`).
+- Returns plain structs, not anonymous maps — every resource has a typed
+  representation under the `Plesk.*` namespace.
+- Ships a built-in mock adapter (`Plesk.HTTP.Mock`) and a convenience
+  helper (`Plesk.Test.MockServer`) for downstream tests.
+- Pluggable HTTP layer (the default is [`Req`](https://hex.pm/packages/req))
+  via the `Plesk.HTTP` behaviour.
 
 ## Requirements
 
-  * Elixir 1.17+
-  * Erlang/OTP 26+
+- Elixir 1.17+
+- Erlang/OTP 26+
 
 CI exercises Elixir 1.17, 1.18, and 1.19.
 
@@ -45,11 +45,11 @@ client =
 
 ### Authentication
 
-| Mechanism      | Header sent                      | Build with                      |
-| -------------- | -------------------------------- | ------------------------------- |
-| API key (rec.) | `X-API-Key: <key>`               | `api_key: "..."`                |
-| Basic auth     | `Authorization: Basic <base64>`  | `username:`, `password:`        |
-| XML secret key | `KEY: <key>` (legacy XML-API)    | `xml_secret: "..."`             |
+| Mechanism      | Header sent                     | Build with               |
+| -------------- | ------------------------------- | ------------------------ |
+| API key (rec.) | `X-API-Key: <key>`              | `api_key: "..."`         |
+| Basic auth     | `Authorization: Basic <base64>` | `username:`, `password:` |
+| XML secret key | `KEY: <key>` (legacy XML-API)   | `xml_secret: "..."`      |
 
 To mint an API key the first time (from a basic-auth-authenticated client):
 
@@ -102,23 +102,23 @@ packet = ~s(<packet><server><get><stat/></get></server></packet>)
 
 ### Resource map
 
-| Resource              | Module                    | Backend            |
-| --------------------- | ------------------------- | ------------------ |
-| Server info           | `Plesk.API.Server`        | REST `/server`     |
-| API keys              | `Plesk.API.Auth`          | REST `/auth/keys`  |
-| Customers / users     | `Plesk.API.Clients`       | REST `/clients`    |
-| Domains / webspaces   | `Plesk.API.Domains`       | REST `/domains`    |
-| DNS records           | `Plesk.API.DNS`           | REST `/dns/records`|
-| IP addresses          | `Plesk.API.IPs`           | REST `/ip`         |
-| Databases             | `Plesk.API.Databases`     | REST `/databases`  |
-| Database users        | `Plesk.API.DBUsers`       | REST `/dbusers`    |
-| FTP users             | `Plesk.API.FTPUsers`      | REST `/ftpusers`   |
-| Service plans         | `Plesk.API.ServicePlans`  | REST `/cli/service_plan/call` |
-| Subscriptions         | `Plesk.API.Subscriptions` | REST `/domains` + `/cli/subscription/call` |
-| Mail                  | `Plesk.API.Mail`          | REST `/cli/mail/call` |
-| Extensions            | `Plesk.API.Extensions`    | REST `/cli/extension/call` |
-| Generic CLI passthru  | `Plesk.API.CLI`           | REST `/cli/<utility>/call` |
-| Legacy XML-API        | `Plesk.XML`               | `/enterprise/control/agent.php` |
+| Resource             | Module                    | Backend                                    |
+| -------------------- | ------------------------- | ------------------------------------------ |
+| Server info          | `Plesk.API.Server`        | REST `/server`                             |
+| API keys             | `Plesk.API.Auth`          | REST `/auth/keys`                          |
+| Customers / users    | `Plesk.API.Clients`       | REST `/clients`                            |
+| Domains / webspaces  | `Plesk.API.Domains`       | REST `/domains`                            |
+| DNS records          | `Plesk.API.DNS`           | REST `/dns/records`                        |
+| IP addresses         | `Plesk.API.IPs`           | REST `/ip`                                 |
+| Databases            | `Plesk.API.Databases`     | REST `/databases`                          |
+| Database users       | `Plesk.API.DBUsers`       | REST `/dbusers`                            |
+| FTP users            | `Plesk.API.FTPUsers`      | REST `/ftpusers`                           |
+| Service plans        | `Plesk.API.ServicePlans`  | REST `/cli/service_plan/call`              |
+| Subscriptions        | `Plesk.API.Subscriptions` | REST `/domains` + `/cli/subscription/call` |
+| Mail                 | `Plesk.API.Mail`          | REST `/cli/mail/call`                      |
+| Extensions           | `Plesk.API.Extensions`    | REST `/cli/extension/call`                 |
+| Generic CLI passthru | `Plesk.API.CLI`           | REST `/cli/<utility>/call`                 |
+| Legacy XML-API       | `Plesk.XML`               | `/enterprise/control/agent.php`            |
 
 ## Testing
 
@@ -153,9 +153,9 @@ end
 
 Handlers return one of:
 
-  * `{status, body}` — body is encoded as JSON if it's a map or list.
-  * `{status, headers, body}` — full control.
-  * `{:error, reason}` — simulate a transport failure (yields `Plesk.Error{reason: ...}`).
+- `{status, body}` — body is encoded as JSON if it's a map or list.
+- `{status, headers, body}` — full control.
+- `{:error, reason}` — simulate a transport failure (yields `Plesk.Error{reason: ...}`).
 
 Expectations are isolated per test pid, so tests can run with `async: false`
 safely.
